@@ -11,11 +11,21 @@ Upgrading an AndroidX library means reading months of release notes to find what
 
 ## How it works
 
-```
-release notes ─► entries.jsonl ─► section chunks ─► Weaviate (BM25 + vectors)
-                                                          │
-libs.versions.toml ─► (library, from, to) ─► hybrid search + version filter
-                                          ─► rerank ─► classify ─► cited LLM briefing
+```mermaid
+flowchart TB
+    subgraph ingest["Ingest (offline, once)"]
+        direction LR
+        A["AndroidX<br/>release notes"] --> B["entries.jsonl<br/>591 releases"] --> C["Section chunks"] --> D["Label bullets<br/>breaking · deprecated<br/>new · fix"] --> E[("Weaviate<br/>BM25 + vectors")]
+    end
+    subgraph query["Query (per project)"]
+        direction LR
+        F["libs.versions.toml"] --> G["library, from, to"] --> H["Hybrid search<br/>+ version filter"] --> I["Rerank<br/>bge-reranker"] --> J["Cited LLM briefing"]
+    end
+    ingest -. "search index" .-> query
+    classDef store fill:#1f6feb,stroke:#1f6feb,color:#fff
+    classDef out fill:#238636,stroke:#238636,color:#fff
+    class E store
+    class J out
 ```
 
 | Stage | Technique |
